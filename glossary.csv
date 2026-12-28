@@ -1,0 +1,277 @@
+﻿from,to,source,target
+Soomaali,Ingiriis,Subax wanaagsan,Good morning
+Ingiriis,Soomaali,Good morning,Subax wanaagsan
+Soomaali,Carabi,Subax wanaagsan,صباح الخير
+Carabi,Soomaali,صباح الخير,Subax wanaagsan
+Soomaali,Sawaaxili,Subax wanaagsan,Habari za asubuhi
+Sawaaxili,Soomaali,Habari za asubuhi,Subax wanaagsan
+Soomaali,Ingiriis,Galab wanaagsan,Good afternoon
+Ingiriis,Soomaali,Good afternoon,Galab wanaagsan
+Soomaali,Carabi,Galab wanaagsan,طاب مساؤك
+Carabi,Soomaali,طاب مساؤك,Galab wanaagsan
+Soomaali,Sawaaxili,Galab wanaagsan,Habari za mchana
+Sawaaxili,Soomaali,Habari za mchana,Galab wanaagsan
+Soomaali,Ingiriis,Habeen wanaagsan,Good night
+Ingiriis,Soomaali,Good night,Habeen wanaagsan
+Soomaali,Carabi,Habeen wanaagsan,تصبح على خير
+Carabi,Soomaali,تصبح على خير,Habeen wanaagsan
+Soomaali,Sawaaxili,Habeen wanaagsan,Usiku mwema
+Sawaaxili,Soomaali,Usiku mwema,Habeen wanaagsan
+Soomaali,Ingiriis,Mahadsanid,Thank you
+Ingiriis,Soomaali,Thank you,Mahadsanid
+Soomaali,Carabi,Mahadsanid,شكرا
+Carabi,Soomaali,شكرا,Mahadsanid
+Soomaali,Sawaaxili,Mahadsanid,Asante
+Sawaaxili,Soomaali,Asante,Mahadsanid
+Soomaali,Ingiriis,Fadlan,Please
+Ingiriis,Soomaali,Please,Fadlan
+Soomaali,Carabi,Fadlan,من فضلك
+Carabi,Soomaali,من فضلك,Fadlan
+Soomaali,Sawaaxili,Fadlan,Tafadhali
+Sawaaxili,Soomaali,Tafadhali,Fadlan
+Soomaali,Ingiriis,Haa,Yes
+Ingiriis,Soomaali,Yes,Haa
+Soomaali,Carabi,Haa,نعم
+Carabi,Soomaali,نعم,Haa
+Soomaali,Sawaaxili,Haa,Ndiyo
+Sawaaxili,Soomaali,Ndiyo,Haa
+Soomaali,Ingiriis,Maya,No
+Ingiriis,Soomaali,No,Maya
+Soomaali,Carabi,Maya,لا
+Carabi,Soomaali,لا,Maya
+Soomaali,Sawaaxili,Maya,Hapana
+Sawaaxili,Soomaali,Hapana,Maya
+Soomaali,Ingiriis,Magacaa?,What is your name?
+Ingiriis,Soomaali,What is your name?,Magacaa?
+Soomaali,Carabi,Magacaa?,ما اسمك؟
+Carabi,Soomaali,ما اسمك؟,Magacaa?
+Soomaali,Sawaaxili,Magacaa?,Jina lako ni nani?
+Sawaaxili,Soomaali,Jina lako ni nani?,Magacaa?
+Soomaali,Ingiriis,Intee ayaad ka timid?,Where are you from?
+Ingiriis,Soomaali,Where are you from?,Intee ayaad ka timid?
+Soomaali,Carabi,Intee ayaad ka timid?,من أين أنت؟
+Carabi,Soomaali,من أين أنت؟,Intee ayaad ka timid?
+Soomaali,Sawaaxili,Intee ayaad ka timid?,Unatoka wapi?
+Sawaaxili,Soomaali,Unatoka wapi?,Intee ayaad ka timid?
+Soomaali,Ingiriis,Waa immisa?,How much is it?
+Ingiriis,Soomaali,How much is it?,Waa immisa?
+Soomaali,Carabi,Waa immisa?,بكم هذا؟
+Carabi,Soomaali,بكم هذا؟,Waa immisa?
+Soomaali,Sawaaxili,Waa immisa?,Ni bei gani?
+Sawaaxili,Soomaali,Ni bei gani?,Waa immisa?
+Soomaali,Ingiriis,Ma fahmin,I do not understand
+Ingiriis,Soomaali,I do not understand,Ma fahmin
+Soomaali,Carabi,Ma fahmin,لا أفهم
+Carabi,Soomaali,لا أفهم,Ma fahmin
+Soomaali,Sawaaxili,Ma fahmin,Sielewi
+Sawaaxili,Soomaali,Sielewi,Ma fahmin
+Soomaali,Ingiriis,I caawi,Help me
+Ingiriis,Soomaali,Help me,I caawi
+Soomaali,Carabi,I caawi,ساعدني
+Carabi,Soomaali,ساعدني,I caawi
+Soomaali,Sawaaxili,I caawi,Nisaidie
+Sawaaxili,Soomaali,Nisaidie,I caawi
+Soomaali,Ingiriis,Waan xanuunsanahay,I am sick
+Ingiriis,Soomaali,I am sick,Waan xanuunsanahay
+Soomaali,Carabi,Waan xanuunsanahay,أنا مريض
+Carabi,Soomaali,أنا مريض,Waan xanuunsanahay
+Soomaali,Sawaaxili,Waan xanuunsanahay,Mimi ni mgonjwa
+Sawaaxili,Soomaali,Mimi ni mgonjwa,Waan xanuunsanahay
+Soomaali,Ingiriis,Waan gaajaysanahay,I am hungry
+Ingiriis,Soomaali,I am hungry,Waan gaajaysanahay
+Soomaali,Carabi,Waan gaajaysanahay,أنا جائع
+Carabi,Soomaali,أنا جائع,Waan gaajaysanahay
+Soomaali,Sawaaxili,Waan gaajaysanahay,Nina njaa
+Sawaaxili,Soomaali,Nina njaa,Waan gaajaysanahay
+Soomaali,Ingiriis,Waan oomanahay,I am thirsty
+Ingiriis,Soomaali,I am thirsty,Waan oomanahay
+Soomaali,Carabi,Waan oomanahay,أنا عطشان
+Carabi,Soomaali,أنا عطشان,Waan oomanahay
+Soomaali,Sawaaxili,Waan oomanahay,Nina kiu
+Sawaaxili,Soomaali,Nina kiu,Waan oomanahay
+Soomaali,Ingiriis,Nabad gelyo,Goodbye
+Ingiriis,Soomaali,Goodbye,Nabad gelyo
+Soomaali,Carabi,Nabad gelyo,مع السلامة
+Carabi,Soomaali,مع السلامة,Nabad gelyo
+Soomaali,Sawaaxili,Nabad gelyo,Kwaheri
+Sawaaxili,Soomaali,Kwaheri,Nabad gelyo
+Soomaali,Ingiriis,Biyo,Water
+Ingiriis,Soomaali,Water,Biyo
+Soomaali,Carabi,Biyo,ماء
+Carabi,Soomaali,ماء,Biyo
+Soomaali,Sawaaxili,Biyo,Maji
+Sawaaxili,Soomaali,Maji,Biyo
+Soomaali,Ingiriis,Cunto,Food
+Ingiriis,Soomaali,Food,Cunto
+Soomaali,Carabi,Cunto,طعام
+Carabi,Soomaali,طعام,Cunto
+Soomaali,Sawaaxili,Cunto,Chakula
+Sawaaxili,Soomaali,Chakula,Cunto
+Soomaali,Ingiriis,Guri,House
+Ingiriis,Soomaali,House,Guri
+Soomaali,Carabi,Guri,بيت
+Carabi,Soomaali,بيت,Guri
+Soomaali,Sawaaxili,Guri,Nyumba
+Sawaaxili,Soomaali,Nyumba,Guri
+Soomaali,Ingiriis,Dugsi,School
+Ingiriis,Soomaali,School,Dugsi
+Soomaali,Carabi,Dugsi,مدرسة
+Carabi,Soomaali,مدرسة,Dugsi
+Soomaali,Sawaaxili,Dugsi,Shule
+Sawaaxili,Soomaali,Shule,Dugsi
+Soomaali,Ingiriis,Isbitaal,Hospital
+Ingiriis,Soomaali,Hospital,Isbitaal
+Soomaali,Carabi,Isbitaal,مستشفى
+Carabi,Soomaali,مستشفى,Isbitaal
+Soomaali,Sawaaxili,Isbitaal,Hospitali
+Sawaaxili,Soomaali,Hospitali,Isbitaal
+Soomaali,Ingiriis,Dhakhtar,Doctor
+Ingiriis,Soomaali,Doctor,Dhakhtar
+Soomaali,Carabi,Dhakhtar,طبيب
+Carabi,Soomaali,طبيب,Dhakhtar
+Soomaali,Sawaaxili,Dhakhtar,Daktari
+Sawaaxili,Soomaali,Daktari,Dhakhtar
+Soomaali,Ingiriis,Dawo,Medicine
+Ingiriis,Soomaali,Medicine,Dawo
+Soomaali,Carabi,Dawo,دواء
+Carabi,Soomaali,دواء,Dawo
+Soomaali,Sawaaxili,Dawo,Dawa
+Sawaaxili,Soomaali,Dawa,Dawo
+Soomaali,Ingiriis,Suuq,Market
+Ingiriis,Soomaali,Market,Suuq
+Soomaali,Carabi,Suuq,سوق
+Carabi,Soomaali,سوق,Suuq
+Soomaali,Sawaaxili,Suuq,Soko
+Sawaaxili,Soomaali,Soko,Suuq
+Soomaali,Ingiriis,Lacag,Money
+Ingiriis,Soomaali,Money,Lacag
+Soomaali,Carabi,Lacag,مال
+Carabi,Soomaali,مال,Lacag
+Soomaali,Sawaaxili,Lacag,Pesa
+Sawaaxili,Soomaali,Pesa,Lacag
+Soomaali,Ingiriis,Buug,Book
+Ingiriis,Soomaali,Book,Buug
+Soomaali,Carabi,Buug,كتاب
+Carabi,Soomaali,كتاب,Buug
+Soomaali,Sawaaxili,Buug,Kitabu
+Sawaaxili,Soomaali,Kitabu,Buug
+Soomaali,Ingiriis,Qalin,Pen
+Ingiriis,Soomaali,Pen,Qalin
+Soomaali,Carabi,Qalin,قلم
+Carabi,Soomaali,قلم,Qalin
+Soomaali,Sawaaxili,Qalin,Kalamu
+Sawaaxili,Soomaali,Kalamu,Qalin
+Soomaali,Ingiriis,Macallin,Teacher
+Ingiriis,Soomaali,Teacher,Macallin
+Soomaali,Carabi,Macallin,معلم
+Carabi,Soomaali,معلم,Macallin
+Soomaali,Sawaaxili,Macallin,Mwalimu
+Sawaaxili,Soomaali,Mwalimu,Macallin
+Soomaali,Ingiriis,Arday,Student
+Ingiriis,Soomaali,Student,Arday
+Soomaali,Carabi,Arday,طالب
+Carabi,Soomaali,طالب,Arday
+Soomaali,Sawaaxili,Arday,Mwanafunzi
+Sawaaxili,Soomaali,Mwanafunzi,Arday
+Soomaali,Ingiriis,Hooyo,Mother
+Ingiriis,Soomaali,Mother,Hooyo
+Soomaali,Carabi,Hooyo,أم
+Carabi,Soomaali,أم,Hooyo
+Soomaali,Sawaaxili,Hooyo,Mama
+Sawaaxili,Soomaali,Mama,Hooyo
+Soomaali,Ingiriis,Aabbe,Father
+Ingiriis,Soomaali,Father,Aabbe
+Soomaali,Carabi,Aabbe,أب
+Carabi,Soomaali,أب,Aabbe
+Soomaali,Sawaaxili,Aabbe,Baba
+Sawaaxili,Soomaali,Baba,Aabbe
+Soomaali,Ingiriis,Walaal,Sibling
+Ingiriis,Soomaali,Sibling,Walaal
+Soomaali,Carabi,Walaal,شقيق
+Carabi,Soomaali,شقيق,Walaal
+Soomaali,Sawaaxili,Walaal,Ndugu
+Sawaaxili,Soomaali,Ndugu,Walaal
+Soomaali,Ingiriis,Saaxiib,Friend
+Ingiriis,Soomaali,Friend,Saaxiib
+Soomaali,Carabi,Saaxiib,صديق
+Carabi,Soomaali,صديق,Saaxiib
+Soomaali,Sawaaxili,Saaxiib,Rafiki
+Sawaaxili,Soomaali,Rafiki,Saaxiib
+Soomaali,Ingiriis,Maanta,Today
+Ingiriis,Soomaali,Today,Maanta
+Soomaali,Carabi,Maanta,اليوم
+Carabi,Soomaali,اليوم,Maanta
+Soomaali,Sawaaxili,Maanta,Leo
+Sawaaxili,Soomaali,Leo,Maanta
+Soomaali,Ingiriis,Berri,Tomorrow
+Ingiriis,Soomaali,Tomorrow,Berri
+Soomaali,Carabi,Berri,غدا
+Carabi,Soomaali,غدا,Berri
+Soomaali,Sawaaxili,Berri,Kesho
+Sawaaxili,Soomaali,Kesho,Berri
+Soomaali,Ingiriis,Shalay,Yesterday
+Ingiriis,Soomaali,Yesterday,Shalay
+Soomaali,Carabi,Shalay,أمس
+Carabi,Soomaali,أمس,Shalay
+Soomaali,Sawaaxili,Shalay,Jana
+Sawaaxili,Soomaali,Jana,Shalay
+Soomaali,Ingiriis,Kow,One
+Ingiriis,Soomaali,One,Kow
+Soomaali,Carabi,Kow,واحد
+Carabi,Soomaali,واحد,Kow
+Soomaali,Sawaaxili,Kow,Moja
+Sawaaxili,Soomaali,Moja,Kow
+Soomaali,Ingiriis,Laba,Two
+Ingiriis,Soomaali,Two,Laba
+Soomaali,Carabi,Laba,اثنان
+Carabi,Soomaali,اثنان,Laba
+Soomaali,Sawaaxili,Laba,Mbili
+Sawaaxili,Soomaali,Mbili,Laba
+Soomaali,Ingiriis,Saddex,Three
+Ingiriis,Soomaali,Three,Saddex
+Soomaali,Carabi,Saddex,ثلاثة
+Carabi,Soomaali,ثلاثة,Saddex
+Soomaali,Sawaaxili,Saddex,Tatu
+Sawaaxili,Soomaali,Tatu,Saddex
+Soomaali,Ingiriis,Afar,Four
+Ingiriis,Soomaali,Four,Afar
+Soomaali,Carabi,Afar,أربعة
+Carabi,Soomaali,أربعة,Afar
+Soomaali,Sawaaxili,Afar,Nne
+Sawaaxili,Soomaali,Nne,Afar
+Soomaali,Ingiriis,Shan,Five
+Ingiriis,Soomaali,Five,Shan
+Soomaali,Carabi,Shan,خمسة
+Carabi,Soomaali,خمسة,Shan
+Soomaali,Sawaaxili,Shan,Tano
+Sawaaxili,Soomaali,Tano,Shan
+Soomaali,Ingiriis,Lix,Six
+Ingiriis,Soomaali,Six,Lix
+Soomaali,Carabi,Lix,ستة
+Carabi,Soomaali,ستة,Lix
+Soomaali,Sawaaxili,Lix,Sita
+Sawaaxili,Soomaali,Sita,Lix
+Soomaali,Ingiriis,Toddoba,Seven
+Ingiriis,Soomaali,Seven,Toddoba
+Soomaali,Carabi,Toddoba,سبعة
+Carabi,Soomaali,سبعة,Toddoba
+Soomaali,Sawaaxili,Toddoba,Saba
+Sawaaxili,Soomaali,Saba,Toddoba
+Soomaali,Ingiriis,Siddeed,Eight
+Ingiriis,Soomaali,Eight,Siddeed
+Soomaali,Carabi,Siddeed,ثمانية
+Carabi,Soomaali,ثمانية,Siddeed
+Soomaali,Sawaaxili,Siddeed,Nane
+Sawaaxili,Soomaali,Nane,Siddeed
+Soomaali,Ingiriis,Sagaal,Nine
+Ingiriis,Soomaali,Nine,Sagaal
+Soomaali,Carabi,Sagaal,تسعة
+Carabi,Soomaali,تسعة,Sagaal
+Soomaali,Sawaaxili,Sagaal,Tisa
+Sawaaxili,Soomaali,Tisa,Sagaal
+Soomaali,Ingiriis,Toban,Ten
+Ingiriis,Soomaali,Ten,Toban
+Soomaali,Carabi,Toban,عشرة
+Carabi,Soomaali,عشرة,Toban
+Soomaali,Sawaaxili,Toban,Kumi
+Sawaaxili,Soomaali,Kumi,Toban

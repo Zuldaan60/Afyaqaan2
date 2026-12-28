@@ -1,0 +1,23 @@
+name: Dhis installer
+on: workflow_dispatch
+jobs:
+  build:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: choco install innosetup -y --no-progress
+      - run: .\build.bat
+        shell: cmd
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Afyaqaan-Setup
+          path: Output/Afyaqaan-Setup.exe
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: tijaabo-turjumaad
+          path: tijaabo.txt
