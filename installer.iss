@@ -1,6 +1,6 @@
 [Setup]
 AppName=Afyaqaan
-AppVersion=2.1
+AppVersion=4.6
 SetupIconFile=icon.ico
 UninstallDisplayIcon={app}\Afyaqaan.exe
 DefaultDirName={localappdata}\Programs\Afyaqaan

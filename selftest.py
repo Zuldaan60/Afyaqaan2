@@ -19,5 +19,10 @@ with open("tijaabo.txt", "w", encoding="utf-8-sig") as out:
         ok = bool(result) and result != text
         failed += not ok
         out.write(f"{src} -> {tgt} [{'OK' if ok else 'KHALAD'}]\n{text}\n{result}\n\n")
+import cod
+for lang, text in (("Soomaali", "Subax wanaagsan"), ("Ingiriis", "Good morning"),
+                   ("Carabi", "صباح الخير"), ("Sawaaxili", "Habari za asubuhi")):
+    cod.speak(text, lang)
+    print("cod OK:", cod.VOICES[lang])
 print("Failed:", failed)
 sys.exit(1 if failed else 0)

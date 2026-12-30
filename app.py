@@ -1,118 +1,164 @@
-"""Afyaqaan 2.0: turjumaan offline ah."""
+"""Afyaqaan 4.0: turjumaan iyo cod, dhammaan offline."""
+import os
 import queue
+import shutil
 import sys
 import threading
-import tkinter as tk
 from pathlib import Path
-from tkinter import filedialog
 
-import customtkinter as ctk
+from PySide6.QtCore import Qt, QTimer, QUrl
+from PySide6.QtGui import QIcon
+from PySide6.QtMultimedia import QAudioOutput, QMediaPlayer
+from PySide6.QtWidgets import (QApplication, QComboBox, QDialog, QFileDialog, QHBoxLayout, QLabel,
+                               QLineEdit, QPlainTextEdit, QProgressBar, QPushButton, QVBoxLayout, QWidget)
 
+import arabic
+import cod
 import docs
 import qaamuus
-from engine import LANGS, Translator, base_dir, load_glossary
+from engine import LANGS, Translator, base_dir, key, load_all
 
 LIMIT = 5000
-NAVY, BLUE, BG, CARD, MUTED = "#10233F", "#1C6DD0", "#F1F5FB", "#FFFFFF", "#64748B"
+STYLE = """
+QWidget { background:#F1F5FB; color:#10233F; font-family:'Segoe UI'; font-size:14px; }
+#head, #head QLabel { background:#10233F; color:white; }
+#title { font-size:26px; font-weight:bold; }
+QPlainTextEdit { background:white; border:1px solid #D5DFEE; border-radius:12px; padding:10px; font-size:17px; }
+QPlainTextEdit:focus { border:2px solid #1C6DD0; }
+QPushButton { background:white; border:1px solid #D5DFEE; border-radius:9px; padding:9px 18px; font-weight:600; }
+QPushButton:hover { background:#DCE8FA; }
+QPushButton#primary { background:#1C6DD0; color:white; border:none; }
+QPushButton#primary:hover { background:#15549F; }
+QComboBox, QLineEdit { background:white; border:1px solid #D5DFEE; border-radius:9px; padding:8px 12px; min-width:140px; }
+QComboBox::drop-down { border:none; width:26px; }
+QProgressBar { max-height:5px; border:none; background:#D5DFEE; }
+QProgressBar::chunk { background:#1C6DD0; }
+"""
 
 
-class App(ctk.CTk):
+def button(text, action, primary=False):
+    b = QPushButton(text)
+    b.clicked.connect(lambda: action())
+    b.setCursor(Qt.PointingHandCursor)
+    if primary:
+        b.setObjectName("primary")
+    return b
+
+
+def direction(box, lang):
+    option = box.document().defaultTextOption()
+    rtl = lang == "Carabi"
+    option.setTextDirection(Qt.RightToLeft if rtl else Qt.LeftToRight)
+    option.setAlignment(Qt.AlignRight | Qt.AlignAbsolute if rtl else Qt.AlignLeft | Qt.AlignAbsolute)
+    box.document().setDefaultTextOption(option)
+
+
+def replace(box, text):
+    """Beddel qoraalka adigoo ilaalinaya Ctrl+Z."""
+    cursor = box.textCursor()
+    cursor.select(cursor.SelectionType.Document)
+    cursor.insertText(text)
+
+
+class App(QWidget):
     def __init__(self):
         super().__init__()
-        self.title("Afyaqaan")
-        self.geometry("1100x700")
-        self.minsize(860, 540)
-        self.configure(fg_color=BG)
-        if sys.platform == "win32" and (base_dir() / "icon.ico").exists():
-            self.iconbitmap(str(base_dir() / "icon.ico"))
+        self.setWindowTitle("Afyaqaan")
+        self.resize(1100, 700)
+        self.setStyleSheet(STYLE)
         self.translator, self.busy, self.index = None, False, None
         self.cancel = threading.Event()
         self.jobs = queue.Queue()
-        self.f = lambda size, weight="normal": ctk.CTkFont("Segoe UI", size, weight)
+        self.player, self.audio = QMediaPlayer(self), QAudioOutput(self)
+        self.player.setAudioOutput(self.audio)
+        self.speaking, self.voice_done, self.voice_token, self.playlist = False, True, 0, []
+        self.player.mediaStatusChanged.connect(
+            lambda st: st == QMediaPlayer.EndOfMedia and QTimer.singleShot(0, self.play_next))
 
-        head = ctk.CTkFrame(self, fg_color=NAVY, corner_radius=0)
-        head.pack(fill="x")
-        ctk.CTkLabel(head, text="Afyaqaan", font=self.f(26, "bold"), text_color=CARD).pack(side="left", padx=24, pady=14)
-        ctk.CTkLabel(head, text="Turjumaan offline ah", font=self.f(13), text_color="#9FB4D4").pack(side="left")
-        self._button(head, "Qaamuus", self.dictionary, "#24406B").pack(side="right", padx=24)
+        root = QVBoxLayout(self)
+        root.setContentsMargins(0, 0, 0, 14)
+        head = QWidget(objectName="head")
+        head.setAttribute(Qt.WA_StyledBackground)
+        h = QHBoxLayout(head)
+        h.setContentsMargins(22, 10, 22, 10)
+        h.addWidget(QLabel("Afyaqaan", objectName="title"))
+        h.addWidget(QLabel("Turjumaan offline ah"))
+        h.addStretch()
+        h.addWidget(button("Qaamuus", self.dictionary, True))
+        h.addWidget(button("قاموس عربي", self.arabic_dictionary, True))
+        root.addWidget(head)
 
-        bar = ctk.CTkFrame(self, fg_color="transparent")
-        bar.pack(fill="x", padx=24, pady=(16, 8))
-        self.src = self._menu(bar, "Ingiriis")
-        self._button(bar, "⇄", self.swap, CARD, BLUE, width=52).pack(side="left", padx=10)
-        self.tgt = self._menu(bar, "Soomaali")
-        self._button(bar, "Fur PDF / Word", self.open_file).pack(side="right")
+        body = QVBoxLayout()
+        body.setContentsMargins(22, 8, 22, 0)
+        root.addLayout(body)
+        top = QHBoxLayout()
+        body.addLayout(top)
+        self.src, self.tgt = self.menu("Ingiriis"), self.menu("Soomaali")
+        for w in (self.src, button("⇄", self.swap), self.tgt):
+            top.addWidget(w)
+        top.addStretch()
+        top.addWidget(button("Fur PDF / Word", self.open_file, True))
 
-        foot = ctk.CTkFrame(self, fg_color="transparent")
-        foot.pack(side="bottom", fill="x", padx=24, pady=(6, 16))
-        self.go = self._button(foot, "Turjun", self.translate, width=150)
-        self.go.pack(side="left")
-        for label, cmd in (("Koobiyee", self.copy), ("Tirtir", self.clear),
-                           ("Deji Word", lambda: self.save(".docx")), ("Deji PDF", lambda: self.save(".pdf"))):
-            self._button(foot, label, cmd, CARD, NAVY).pack(side="left", padx=(10, 0))
-        self.status = ctk.CTkLabel(foot, text="Model-ka waa la furayaa…", font=self.f(13), text_color=MUTED)
-        self.status.pack(side="right")
+        panes = QHBoxLayout()
+        body.addLayout(panes, 1)
+        self.input, self.output = QPlainTextEdit(), QPlainTextEdit()
+        self.input.setPlaceholderText("Halkan ku qor ama ku dheji qoraalka…")
+        for box, lang in ((self.input, self.src), (self.output, self.tgt)):
+            column = QVBoxLayout()
+            column.addWidget(box, 1)
+            row = QHBoxLayout()
+            row.addStretch()
+            row.addWidget(button("🔊 Dhageyso", lambda b=box, m=lang: self.speak(b, m)))
+            row.addWidget(button("⬇ MP3", lambda b=box, m=lang: self.save_audio(b, m)))
+            column.addLayout(row)
+            panes.addLayout(column)
+        self.input.textChanged.connect(self.counted)
 
-        self.bar = ctk.CTkProgressBar(self, height=6, progress_color=BLUE)
-        self.bar.set(0)
-        self.bar.pack(side="bottom", fill="x", padx=24)
-        self.count = ctk.CTkLabel(self, text=f"0 / {LIMIT} erey · ugu badnaan {LIMIT} erey halkii mar",
-                                  font=self.f(12), text_color=MUTED)
-        self.count.pack(side="bottom", anchor="w", padx=28)
+        self.count = QLabel()
+        body.addWidget(self.count)
+        self.bar = QProgressBar(textVisible=False)
+        body.addWidget(self.bar)
+        foot = QHBoxLayout()
+        body.addLayout(foot)
+        self.go = button("Turjun", self.translate, True)
+        foot.addWidget(self.go)
+        for label, action in (("Koobiyee", self.copy), ("Tirtir", self.clear),
+                              ("Deji Word", lambda: self.save(".docx")), ("Deji PDF", lambda: self.save(".pdf"))):
+            foot.addWidget(button(label, action))
+        foot.addStretch()
+        self.status = QLabel("Model-ka waa la furayaa…")
+        foot.addWidget(self.status)
 
-        panes = ctk.CTkFrame(self, fg_color="transparent")
-        panes.pack(fill="both", expand=True, padx=16)
-        panes.columnconfigure((0, 1), weight=1, uniform="p")
-        panes.rowconfigure(0, weight=1)
-        self.input, self.output = self._text(panes, 0), self._text(panes, 1)
-        self.input.bind("<KeyRelease>", lambda e: self.refresh())
-        self.input.bind("<<Paste>>", lambda e: self.after(20, self.refresh))
-        self.bind("<Control-Return>", lambda e: self.translate())
-        threading.Thread(target=self._load, daemon=True).start()
-        self.after(100, self._poll)
+        self.counted()
+        self.refresh()
+        self.timer = QTimer(self)
+        self.timer.timeout.connect(self.poll)
+        self.timer.start(100)
 
-    def _button(self, parent, text, command, color=BLUE, fg=CARD, width=110):
-        return ctk.CTkButton(parent, text=text, command=command, width=width, height=38, corner_radius=10,
-                             fg_color=color, text_color=fg, font=self.f(14, "bold"),
-                             hover_color="#DCE8FA" if color == CARD else "#15549F")
-
-    def _menu(self, parent, value):
-        menu = ctk.CTkOptionMenu(parent, values=list(LANGS), width=170, height=38, corner_radius=10,
-                                 fg_color=CARD, text_color=NAVY, button_color="#DCE8FA",
-                                 button_hover_color="#C5D9F6", font=self.f(14), command=lambda v: self.refresh())
-        menu.set(value)
-        menu.pack(side="left")
-        return menu
-
-    def _text(self, parent, col):
-        box = ctk.CTkTextbox(parent, wrap="word", font=self.f(16), corner_radius=14, fg_color=CARD,
-                             text_color=NAVY, border_width=1, border_color="#D5DFEE", undo=True)
-        box.grid(row=0, column=col, sticky="nsew", padx=8, pady=4)
-        box.tag_config("rtl", justify="right")
+    def menu(self, value):
+        box = QComboBox()
+        box.addItems(list(LANGS))
+        box.setCurrentText(value)
+        box.currentTextChanged.connect(lambda _: self.refresh())
         return box
 
-    def _set(self, box, text):
-        box.delete("1.0", "end")
-        box.insert("1.0", text)
-        self.refresh()
-
-    def _get(self, box):
-        return box.get("1.0", "end").strip()
-
     def refresh(self):
-        for box, lang in ((self.input, self.src.get()), (self.output, self.tgt.get())):
-            box.tag_remove("rtl", "1.0", "end")
-            if lang == "Carabi":
-                box.tag_add("rtl", "1.0", "end")
-        n = len(self._get(self.input).split())
-        self.count.configure(text=f"{n} / {LIMIT} erey · ugu badnaan {LIMIT} erey halkii mar",
-                             text_color="#C62828" if n > LIMIT else MUTED)
+        if hasattr(self, "output"):
+            direction(self.input, self.src.currentText())
+            direction(self.output, self.tgt.currentText())
+
+    def words(self):
+        return len(self.input.toPlainText().split())
+
+    def counted(self):
+        n = self.words()
+        self.count.setText(f"{n} / {LIMIT} erey · ugu badnaan {LIMIT} erey halkii mar")
+        self.count.setStyleSheet("color:#C62828" if n > LIMIT else "color:#64748B")
 
     def say(self, text):
-        self.status.configure(text=text)
+        self.status.setText(text)
 
     def run(self, work, then):
-        """Shaqo gadaal ka socota; natiijada UI-ga ayay ku soo laabataa."""
         def job():
             try:
                 self.jobs.put((then, work()))
@@ -120,71 +166,136 @@ class App(ctk.CTk):
                 self.jobs.put((self.fail, error))
         threading.Thread(target=job, daemon=True).start()
 
-    def fail(self, error):
-        self.busy = False
-        self.go.configure(text="Turjun")
-        self.say(f"Khalad: {error}")
-
-    def progress(self, done, total):
-        def show(_):
-            self.bar.set(done / max(total, 1))
-            self.say(f"{done * 100 // max(total, 1)}%")
-        self.jobs.put((show, None))
-
-    def _poll(self):
+    def poll(self):
         while not self.jobs.empty():
             then, value = self.jobs.get()
             then(value)
-        self.after(100, self._poll)
 
-    def _load(self):
-        try:
-            t = Translator(glossary=load_glossary(base_dir() / "glossary.csv"))
-            self.jobs.put((self._ready, t))
-        except Exception as error:
-            self.jobs.put((self.fail, error))
+    def fail(self, error):
+        self.say(f"Khalad: {error}")
 
-    def _ready(self, translator):
+    def progress(self, done, total, partial=None):
+        def show(p):
+            self.bar.setValue(p)
+            if partial is not None and self.busy:
+                self.output.setPlainText(partial)
+                self.say(f"Waa la turjumayaa… {p}%")
+        self.jobs.put((show, done * 100 // max(total, 1)))
+
+    def load(self):
+        self.run(lambda: Translator(glossary=load_all()), self.ready)
+
+    def ready(self, translator):
         self.translator = translator
         self.say("Diyaar (offline)")
 
     def translate(self):
         if self.busy:
-            self.cancel.set()
-            return
-        text = self._get(self.input)
+            return self.cancel.set()
+        text = self.input.toPlainText().strip()
         if not self.translator or not text:
             return self.say("Marka hore qoraal geli" if self.translator else "Weli model-ka waa la furayaa")
-        if len(text.split()) > LIMIT:
+        if self.words() > LIMIT:
             return self.say(f"Qoraalku wuu ka badan yahay {LIMIT} erey")
         self.busy = True
         self.cancel.clear()
-        self.go.configure(text="Jooji")
-        self.bar.set(0)
-        src, tgt = self.src.get(), self.tgt.get()
-        self.run(lambda: self.translator.translate(text, src, tgt, self.progress, self.cancel.is_set), self._done)
+        self.go.setText("Jooji")
+        self.bar.setValue(0)
+        self.say("Waa la turjumayaa…")
+        src, tgt = self.src.currentText(), self.tgt.currentText()
 
-    def _done(self, result):
+        def work():
+            try:
+                return self.translator.translate(text, src, tgt, self.progress, self.cancel.is_set), None
+            except Exception as error:
+                return None, error
+        self.run(work, self.done)
+
+    def done(self, result):
+        text, error = result
         self.busy = False
-        self.go.configure(text="Turjun")
-        self._set(self.output, result)
+        self.go.setText("Turjun")
+        if error:
+            return self.fail(error)
+        replace(self.output, text)
         self.say("Waa la joojiyay (qayb)" if self.cancel.is_set() else "Waa la turjumay")
 
+    def speak(self, box, menu):
+        if self.speaking:
+            return self.stop_voice()
+        text = box.textCursor().selectedText() or box.toPlainText()
+        if not text.strip():
+            return self.say("Qoraal ma jiro")
+        lang = menu.currentText()
+        self.say("Codka waa la diyaarinayaa…")
+
+        self.speaking, self.voice_done, self.playlist = True, False, []
+        token = self.voice_token = self.voice_token + 1
+        text = text.replace("\u2029", "\n")
+
+        def add(path):
+            if token == self.voice_token and self.speaking:
+                self.playlist.append(path)
+                self.play_next()
+
+        def finished(_):
+            if token == self.voice_token:
+                self.voice_done = True
+                self.play_next()
+
+        def work():
+            try:
+                for path in cod.stream(text, lang):
+                    if token != self.voice_token:
+                        break
+                    self.jobs.put((add, path))
+            except Exception as error:
+                self.jobs.put((lambda e: (self.stop_voice(), self.fail(e)), error))
+                return
+            self.jobs.put((finished, None))
+        threading.Thread(target=work, daemon=True).start()
+
+    def play_next(self):
+        if self.player.playbackState() == QMediaPlayer.PlayingState:
+            return
+        if self.playlist:
+            self.player.setSource(QUrl.fromLocalFile(self.playlist.pop(0)))
+            self.player.play()
+            self.say("Waa la akhrinayaa (mar kale guji si aad u joojiso)")
+        elif self.voice_done:
+            self.speaking = False
+
+    def stop_voice(self):
+        self.speaking = False
+        self.voice_token += 1
+        self.playlist = []
+        self.player.stop()
+
+    def save_audio(self, box, menu):
+        text = (box.textCursor().selectedText() or box.toPlainText()).replace("\u2029", "\n")
+        if not text.strip():
+            return self.say("Qoraal ma jiro")
+        path = QFileDialog.getSaveFileName(self, "Kaydi codka", "cod.mp3", "MP3 (*.mp3)")[0]
+        if not path:
+            return
+        lang = menu.currentText()
+        self.say("Codka waa la diyaarinayaa…")
+        self.run(lambda: shutil.move(cod.speak(text, lang), path), lambda _: self.say("Codka waa la kaydiyay"))
+
     def open_file(self):
-        path = filedialog.askopenfilename(filetypes=[("PDF, Word, qoraal", "*.pdf *.docx *.txt")])
+        path = QFileDialog.getOpenFileName(self, "Fur", "", "PDF, Word, qoraal (*.pdf *.docx *.txt)")[0]
         if path:
             self.say("Faylka waa la akhrinayaa…")
-            self.run(lambda: docs.read_file(path), lambda t: (self._set(self.input, t), self.say(Path(path).name)))
+            self.run(lambda: docs.read_file(path), lambda t: (replace(self.input, t), self.say(Path(path).name)))
 
     def save(self, ext):
-        text = self._get(self.output)
+        text = self.output.toPlainText().strip()
         if not text:
             return self.say("Weli wax la turjumay ma jiro")
-        path = filedialog.asksaveasfilename(defaultextension=ext, initialfile="turjumaad" + ext,
-                                            filetypes=[(ext[1:].upper(), "*" + ext)])
+        path = QFileDialog.getSaveFileName(self, "Kaydi", "turjumaad" + ext, f"*{ext}")[0]
         if path:
             try:
-                (docs.save_pdf if ext == ".pdf" else docs.save_docx)(path, text, self.tgt.get() == "Carabi")
+                (docs.save_pdf if ext == ".pdf" else docs.save_docx)(path, text, self.tgt.currentText() == "Carabi")
                 self.say("Waa la kaydiyay")
             except Exception as error:
                 self.fail(error)
@@ -192,55 +303,75 @@ class App(ctk.CTk):
     def swap(self):
         if self.busy:
             return
-        src, tgt, text = self.src.get(), self.tgt.get(), self._get(self.output)
-        self.src.set(tgt)
-        self.tgt.set(src)
+        src, tgt, text = self.src.currentText(), self.tgt.currentText(), self.output.toPlainText()
+        self.src.setCurrentText(tgt)
+        self.tgt.setCurrentText(src)
         if text:
-            self._set(self.input, text)
-            self._set(self.output, "")
+            replace(self.input, text)
+            replace(self.output, "")
 
     def copy(self):
-        self.clipboard_clear()
-        self.clipboard_append(self._get(self.output))
+        QApplication.clipboard().setText(self.output.toPlainText())
         self.say("Waa la koobiyeeyay")
 
     def clear(self):
         self.cancel.set()
-        self._set(self.input, "")
-        self._set(self.output, "")
-        self.bar.set(0)
+        self.stop_voice()
+        replace(self.input, "")
+        replace(self.output, "")
+        self.bar.setValue(0)
+
+    def arabic_dictionary(self):
+        win = QDialog(self)
+        win.setWindowTitle("قاموس عربي")
+        win.resize(760, 620)
+        layout = QVBoxLayout(win)
+        word = QLineEdit(placeholderText="اكتب كلمة عربية ثم اضغط Enter")
+        word.setLayoutDirection(Qt.RightToLeft)
+        result = QPlainTextEdit(readOnly=True)
+        direction(result, "Carabi")
+        layout.addWidget(word)
+        layout.addWidget(result)
+        word.returnPressed.connect(lambda: (result.setPlainText(arabic.lookup(word.text())), direction(result, "Carabi")))
+        win.show()
 
     def dictionary(self):
-        win = ctk.CTkToplevel(self, fg_color=BG)
-        win.title("Qaamuus")
-        win.geometry("620x520")
-        win.transient(self)
-        word = ctk.CTkEntry(win, placeholder_text="Qor erey Soomaali, riix Enter", height=38, font=self.f(15))
-        word.pack(fill="x", padx=16, pady=16)
-        result = ctk.CTkTextbox(win, wrap="word", font=self.f(14), fg_color=CARD, text_color=NAVY)
+        win = QDialog(self)
+        win.setWindowTitle("Qaamuus")
+        win.resize(620, 520)
+        layout = QVBoxLayout(win)
+        word = QLineEdit(placeholderText="Qor erey Soomaali, riix Enter")
+        result = QPlainTextEdit(readOnly=True)
+        layout.addWidget(word)
+        layout.addWidget(result)
         if self.index is None:
             self.index = qaamuus.load()
-
-        def show(text):
-            if result.winfo_exists():
-                result.delete("1.0", "end")
-                result.insert("1.0", text)
 
         def ready(index):
             self.index = index
             self.say(f"Qaamuus: {len(index)} erey")
-            show(f"{len(index)} erey ayaa diyaar ah.")
+            if win.isVisible():
+                result.setPlainText(f"{len(index)} erey ayaa diyaar ah.")
 
         def add():
-            path = filedialog.askopenfilename(parent=win, filetypes=[("PDF", "*.pdf")])
+            path = QFileDialog.getOpenFileName(win, "Qaamuus", "", "PDF (*.pdf)")[0]
             if path:
-                show("Qaamuuska waa la akhrinayaa, sug…")
+                result.setPlainText("Qaamuuska waa la akhrinayaa, sug…")
                 self.run(lambda: qaamuus.build(path, self.progress), ready)
 
-        word.bind("<Return>", lambda e: show(qaamuus.search(self.index, word.get())))
-        self._button(win, "Ku dar qaamuus PDF ah", add).pack(side="bottom", pady=12)
-        result.pack(fill="both", expand=True, padx=16)
-        show(f"{len(self.index)} erey ayaa diyaar ah." if self.index else "Marka hore ku dar qaamuuskaaga PDF ah.")
+        add_button = button("Ku dar qaamuus PDF ah", add)
+        add_button.setAutoDefault(False)
+        layout.addWidget(add_button)
+        arabic = load_all()
+
+        def look():
+            text = word.text().strip()
+            hit = (arabic.get(("Soomaali", "Carabi", key(text))) or arabic.get(("Carabi", "Soomaali", key(text))))
+            found = qaamuus.search(self.index, text)
+            result.setPlainText(f"{text} = {hit}\n\n{found}" if hit else found)
+        word.returnPressed.connect(look)
+        result.setPlainText(f"{len(self.index)} erey ayaa diyaar ah." if self.index else "Marka hore ku dar qaamuuskaaga PDF ah.")
+        win.show()
 
 
 def check():
@@ -252,9 +383,10 @@ def check():
         for name, save in (("a.docx", docs.save_docx), ("a.pdf", docs.save_pdf)):
             save(out / name, text, True)
             docs.read_file(out / name)
-        app = App()
-        app.update()
-        app.destroy()
+        cod.speak("Subax wanaagsan", "Soomaali")
+        assert "الجذر" in arabic.lookup("ظلم")
+        QApplication([])
+        App()
     except Exception as error:
         Path("hubin-khalad.txt").write_text(repr(error), encoding="utf-8")
         return 1
@@ -264,4 +396,12 @@ def check():
 if __name__ == "__main__":
     if "--hubi" in sys.argv:
         sys.exit(check())
-    App().mainloop()
+    if os.name == "nt":
+        import ctypes
+        ctypes.windll.shell32.SetCurrentProcessExplicitAppUserModelID("Afyaqaan")
+    qt = QApplication(sys.argv)
+    qt.setWindowIcon(QIcon(str(base_dir() / "icon.ico")))
+    window = App()
+    window.show()
+    window.load()
+    sys.exit(qt.exec())
